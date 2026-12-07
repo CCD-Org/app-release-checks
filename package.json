@@ -2,7 +2,6 @@
   "name": "app-release-checks",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
   "description": "Forge: strona projektu Jira z lista Release i kontrolami testow z QMetry",
   "scripts": {
     "test": "node --test"
