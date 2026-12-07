@@ -1,13 +1,16 @@
 # app-release-checks
 
-Komponent zespolu **FRG** na platformie CI/CD (symulacja). 1 komponent = 1 repo.
+Aplikacja **Atlassian Forge** zespolu **FRG**, budowana i wydawana przez platforme CI/CD.
 
-Zasady:
-- zmiany tylko przez PR do `main`, **tytul PR z kluczem Story lub Bug** (np. `CICD-12 Dodanie walidacji`), squash merge;
-- merge do `main` -> (fake) deploy na TEST i zadanie w Jira -> Ready for Test;
-- wydanie (UAT/PROD) steruje zadanie Release w Jira (platforma odcina `release/X.Y` z `main`);
-- poprawka do wydania: PR do `main` + etykieta `backport release/X.Y` (bot zrobi PR do galezi wydania);
-- niegotowa funkcja przed odcieciem: etykieta `behind-flag` na zadaniu + flaga w `flags.yaml` wylaczona dla uat i prod;
-- `VERSION` = MAJOR.MINOR nastepnego wydania (po odcieciu bot podbija);
-- `api.json` - operacje udostepniane innym; `contracts/<dostawca>.json` - operacje uzywane od dostawcy;
-- `migrations/YYYYMMDDHHMM_opis.sql` - tylko expand/contract (DROP/RENAME wymaga etykiety `contract-phase`).
+**Release checks** - strona w pasku bocznym projektu Jira (jak *Components* / *Development*): lista zadan **Release**
+(w projekcie organizacji RM - Epikow wydania) i kontrole testow z **QMetry** jako znaczniki:
+zielony `100 %`, czerwony gdy sa wyniki *Fail*, niebieski - w trakcie, szary `No Test Plan`.
+
+- cykle QMetry przypisane do wydania konwencja platformy: nazwa konczy sie `(KLUCZ-RELEASE)`, rodzaj kontroli z poczatku nazwy
+  (`BPxx` Regression, `E2E` UAT, `Functional`, `Automated`, `Compatibility`, `Performance`, `Security`) - `src/lib/checks.js`
+- klucz QMetry: zmienna Forge `QMETRY_API_KEY` (szyfrowana, ustawiana przez platforme z sekretu organizacji) - nie w kodzie
+- srodowiska: TEST -> Forge `development`, UAT -> `staging`, PROD -> `production`; wszystkie na jednej stronie Jira
+- testy logiki: `npm test` (node --test)
+
+Zasady repo jak w kazdym komponencie platformy: PR do `main` z kluczem Story/Bug w tytule, squash merge,
+wydanie sterowane zadaniem Release w Jira (FRG).
