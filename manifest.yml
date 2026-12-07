@@ -16,7 +16,7 @@ resources:
   - key: main
     path: src/frontend/index.jsx
 app:
-  id: __FORGE_APP_ID__
+  id: ari:cloud:ecosystem::app/88f47f68-9d4b-4a59-bd29-c1760c50631b
   runtime:
     name: nodejs22.x
 permissions:
