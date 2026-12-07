@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aggregate, badge, checkOf, columns, groupCycles, releaseKeyOf, CHECKS } from '../src/lib/checks.js';
+import { aggregate, badge, checkOf, columns, cycleLinks, cycleUrl, groupCycles, releaseKeyOf, CHECKS } from '../src/lib/checks.js';
 
 const S = (pass, fail = 0, notRun = 0) => [
   { executionResult: { name: 'Pass' }, count: pass },
@@ -45,4 +45,18 @@ test('kolumny tylko dla kontroli z cyklami', () => {
   const row = (sec) => ({ checks: Object.fromEntries(CHECKS.map((c) => [c.key, c.key === 'security' ? sec : none])) });
   assert.deepEqual(columns([row({ total: 4 })]).map((c) => c.key), ['security']);
   assert.equal(columns([row(none)]).length, CHECKS.length);
+});
+
+test('cycle links: template filled and sorted by cycle number', () => {
+  const tpl = '/q?project={projectKey}&pid={projectId}#/TestCycle/{cycleKey}?id={cycleId}';
+  assert.equal(cycleUrl({ key: 'CCD', id: '10004' }, { key: 'CCD-TR-10', id: 77 }, tpl),
+    '/q?project=CCD&pid=10004#/TestCycle/CCD-TR-10?id=77');
+  const links = cycleLinks({ key: 'RM', id: 1 }, [{ key: 'RM-TR-10', id: 2 }, { key: 'RM-TR-2', id: 3 }], tpl);
+  assert.deepEqual(links.map((l) => l.key), ['RM-TR-2', 'RM-TR-10']);
+});
+
+test('default cycle link opens QMetry TestCycleDetail on this site', () => {
+  assert.equal(cycleUrl({ key: 'CCD', id: 10004 }, { key: 'CCD-TR-10', id: '0RYUZ9Ls9V' }),
+    '/jira/apps/8b7b816c-2b85-4e73-ae22-aa0e6f0407ec/53926dc7-47de-4878-9fc2-5033dde60120'
+    + '/TestCycleDetail/0RYUZ9Ls9V?projectId=10004&projectKey=CCD');
 });

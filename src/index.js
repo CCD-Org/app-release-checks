@@ -1,6 +1,6 @@
 import Resolver from '@forge/resolver';
 import api, { route, fetch } from '@forge/api';
-import { CHECKS, aggregate, badge, columns, groupCycles } from './lib/checks';
+import { CHECKS, aggregate, badge, columns, cycleLinks, groupCycles } from './lib/checks';
 
 const QMETRY = 'https://eu-qtm4j-cloud.qmetry.com/rest/api/latest';
 const ORG_PROJECT = 'RM';   // w projekcie organizacji wydaniem jest Epik
@@ -59,7 +59,8 @@ resolver.define('getReleaseChecks', async ({ context }) => {
     fixVersions: (i.fields.fixVersions || []).map((v) => v.name),
     checks: Object.fromEntries(CHECKS.map((c) => {
       const cyc = (grouped[i.key] || {})[c.key] || [];
-      return [c.key, badge(aggregate(cyc.map((x) => summaries[x.id])), cyc.map((x) => x.key))];
+      return [c.key, { ...badge(aggregate(cyc.map((x) => summaries[x.id])), cyc.map((x) => x.key)),
+        cycles: cycleLinks({ key, id }, cyc) }];
     })),
   }));
   return { project: key, type, columns: columns(rows), rows };

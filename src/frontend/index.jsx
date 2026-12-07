@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  DynamicTable, Heading, Link, Lozenge, SectionMessage, Spinner, Stack, Text, Tooltip,
+  DynamicTable, Heading, Inline, Link, Lozenge, SectionMessage, Spinner, Stack, Text, Tooltip,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
@@ -37,7 +37,19 @@ const App = () => {
       { key: 'summary', content: r.summary },
       ...data.columns.map((c) => {
         const b = r.checks[c.key];
-        return { key: c.key, content: <Tooltip content={b.tip}><Lozenge appearance={b.appearance} isBold>{b.text}</Lozenge></Tooltip> };
+        return {
+          key: c.key,
+          content: (
+            <Stack space="space.050">
+              <Tooltip content={b.tip}><Lozenge appearance={b.appearance} isBold>{b.text}</Lozenge></Tooltip>
+              {b.cycles?.length > 0 && (
+                <Inline space="space.050" shouldWrap>
+                  {b.cycles.map((x) => <Link key={x.key} href={x.url} openNewTab>{x.key}</Link>)}
+                </Inline>
+              )}
+            </Stack>
+          ),
+        };
       }),
     ],
   }));
@@ -45,7 +57,7 @@ const App = () => {
   return (
     <Stack space="space.200">
       <Heading as="h2">Release checks - {data.project}</Heading>
-      <Text>Zadania {data.type} i wyniki cykli QMetry przypisanych do wydania. Zielony 100 %, czerwony - sa Fail, niebieski - w trakcie, szary - brak cyklu.</Text>
+      <Text>Zadania {data.type} i wyniki cykli QMetry przypisanych do wydania. Zielony 100 %, czerwony - sa Fail, niebieski - w trakcie, szary - brak cyklu. Klucze pod znacznikiem otwieraja cykle w QMetry.</Text>
       <DynamicTable head={head} rows={rows} emptyView={`Brak zadan ${data.type} w projekcie`} />
     </Stack>
   );

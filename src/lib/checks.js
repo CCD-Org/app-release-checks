@@ -14,6 +14,22 @@ export const CHECKS = [
 
 const FAILED = new Set(['Fail', 'Blocked']);
 
+// Link do cyklu w QMetry (aplikacja QMetry w Jira na tej stronie: id aplikacji / srodowiska), sciezka wzgledna.
+export const CYCLE_URL = '/jira/apps/8b7b816c-2b85-4e73-ae22-aa0e6f0407ec/53926dc7-47de-4878-9fc2-5033dde60120'
+  + '/TestCycleDetail/{cycleId}?projectId={projectId}&projectKey={projectKey}';
+
+/** Link do cyklu QMetry: {projectKey}, {projectId}, {cycleKey}, {cycleId} w CYCLE_URL. */
+export function cycleUrl(project, cycle, template = CYCLE_URL) {
+  const v = { projectKey: project.key, projectId: project.id, cycleKey: cycle.key, cycleId: cycle.id };
+  return template.replace(/\{(\w+)\}/g, (m, k) => encodeURIComponent(v[k] ?? ''));
+}
+
+/** Cykle kontroli -> [{key, url}] posortowane po kluczu (CCD-TR-2 przed CCD-TR-10). */
+export function cycleLinks(project, cycles, template = CYCLE_URL) {
+  const num = (k) => Number(/(\d+)$/.exec(k)?.[1] || 0);
+  return [...cycles].sort((a, b) => num(a.key) - num(b.key)).map((c) => ({ key: c.key, url: cycleUrl(project, c, template) }));
+}
+
 export function releaseKeyOf(summary) {
   const m = /\(([A-Z][A-Z0-9]+-\d+)\)\s*$/.exec(summary || '');
   return m ? m[1] : null;
